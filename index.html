@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title></title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap');
+
+  :root{
+    --paper: #e9e3d3;
+    --paper-dark: #ded5bd;
+    --ink: #1c2b28;
+    --ink-soft: #3f4d49;
+    --stamp-red: #a13a2e;
+    --mustard: #b9902a;
+    --line: rgba(28,43,40,0.25);
+  }
+
+  *{ box-sizing: border-box; }
+
+  html, body{
+    margin:0; padding:0;
+    min-height:100%;
+    background: var(--paper);
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 27px, var(--line) 28px),
+      radial-gradient(ellipse at top left, rgba(0,0,0,0.05), transparent 60%),
+      radial-gradient(ellipse at bottom right, rgba(0,0,0,0.06), transparent 55%);
+    color: var(--ink);
+    font-family: 'Courier Prime', monospace;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding: 32px 16px;
+  }
+
+  .sheet{
+    width: 100%;
+    max-width: 620px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    box-shadow: 0 2px 0 var(--paper-dark), 0 18px 40px rgba(0,0,0,0.18);
+    padding: 40px 36px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .sheet::before{
+    content:"";
+    position:absolute; top:0; left:0; right:0; height:6px;
+    background: repeating-linear-gradient(90deg, var(--stamp-red) 0 14px, transparent 14px 24px);
+    opacity:0.55;
+  }
+
+  .letterhead{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 14px;
+    margin-bottom: 22px;
+  }
+
+  .letterhead .doc-id{
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--ink-soft);
+  }
+
+  .letterhead h1{
+    font-family: 'Special Elite', 'Courier Prime', monospace;
+    font-size: 20px;
+    margin: 4px 0 0;
+    letter-spacing: 0.5px;
+  }
+
+  .status-tag{
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--stamp-red);
+    border: 1px solid var(--stamp-red);
+    padding: 3px 8px;
+    transform: rotate(2deg);
+    white-space:nowrap;
+  }
+
+  .progress-line{
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-bottom: 22px;
+    display:flex;
+    justify-content: space-between;
+  }
+
+  .progress-track{
+    height: 3px;
+    background: var(--paper-dark);
+    margin-top:6px;
+    position:relative;
+  }
+  .progress-fill{
+    position:absolute; top:0; left:0; bottom:0;
+    background: var(--ink);
+    transition: width 0.35s ease;
+    width: 0%;
+  }
+
+  .stage{ min-height: 260px; display:flex; flex-direction:column; }
+
+  .q-number{
+    font-family: 'Special Elite', monospace;
+    color: var(--stamp-red);
+    font-size: 13px;
+    margin-bottom: 8px;
+  }
+
+  .q-text{
+    font-size: 21px;
+    line-height: 1.45;
+    margin: 0 0 30px;
+    min-height: 90px;
+  }
+
+  .answers{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: auto;
+  }
+
+  button.opt{
+    font-family: 'Courier Prime', monospace;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 16px 10px;
+    background: transparent;
+    border: 2px solid var(--ink);
+    color: var(--ink);
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
+  }
+
+  button.opt:hover{ background: var(--ink); color: var(--paper); }
+  button.opt:active{ transform: scale(0.97); }
+  button.opt:focus-visible{ outline: 3px solid var(--mustard); outline-offset: 2px; }
+
+  .trick-note{
+    font-size: 11px;
+    color: var(--ink-soft);
+    margin-top: 10px;
+    font-style: italic;
+  }
+
+  .result{
+    text-align: center;
+    display:none;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .result.show{ display:flex; }
+
+  .stamp{
+    font-family: 'Special Elite', monospace;
+    font-size: 30px;
+    color: var(--stamp-red);
+    border: 4px solid var(--stamp-red);
+    padding: 10px 22px;
+    transform: rotate(-6deg);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    animation: stampIn 0.35s ease-out;
+  }
+
+  @keyframes stampIn{
+    0%{ transform: rotate(-6deg) scale(2.4); opacity:0; }
+    60%{ opacity:1; }
+    100%{ transform: rotate(-6deg) scale(1); opacity:1; }
+  }
+
+  .verdict-text{
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    max-width: 460px;
+  }
+
+  .tally{
+    font-size: 12px;
+    color: var(--ink-soft);
+    border-top: 1px dashed var(--line);
+    padding-top: 12px;
+    margin-top: 4px;
+    width: 100%;
+  }
+
+  .restart{
+    margin-top: 8px;
+    background: none;
+    border: none;
+    text-decoration: underline;
+    color: var(--ink);
+    font-family: 'Courier Prime', monospace;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .signature-block{
+    display:flex;
+    justify-content: space-between;
+    margin-top: 26px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    font-size: 10px;
+    color: var(--ink-soft);
+    letter-spacing: 0.5px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .stamp{ animation: none; }
+    .progress-fill{ transition: none; }
+  }
+
+  @media (max-width: 480px){
+    .sheet{ padding: 28px 20px 24px; }
+    .q-text{ font-size: 18px; min-height: 70px; }
+    .letterhead h1{ font-size: 17px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sheet">
+  <div class="letterhead">
+    <div>
+      <div class="doc-id">ФОРМА №5</div>
+      <h1>Заявка</h1>
+    </div>
+    <div class="status-tag" id="statusTag">В процессе</div>
+  </div>
+
+  <div class="progress-line">
+    <span id="progressLabel">Вопрос 1 из 5</span>
+    <span id="progressPercent">20%</span>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  <div style="height:18px"></div>
+
+  <div class="stage" id="stage">
+    <div class="q-number" id="qNumber">ПУНКТ 1</div>
+    <p class="q-text" id="qText"></p>
+    <div class="answers" id="answers"></div>
+    <div class="trick-note" id="trickNote" style="visibility:hidden;">
+      
+    </div>
+  </div>
+
+  <div class="result" id="result">
+    <div class="stamp">Одобрено</div>
+    <p class="verdict-text" id="verdictText"></p>
+    <div class="tally" id="tally"></div>
+    <button class="restart" id="restartBtn">Заполнить заявку заново</button>
+  </div>
+
+  <div class="signature-block">
+    <span>Подпись заявителя: ___________</span>
+    <span>Дата: <span id="today"></span></span>
+  </div>
+</div>
+
+<script>
+  const questions = [
+    {
+      text: "Спина болит?",
+      options: ["Да", "Нет"]
+    },
+    {
+      text: "Нагулялась?",
+      options: ["Да", "Нет"]
+    },
+    {
+      text: "Устала?",
+      options: ["Да", "Нет"]
+    },
+    {
+      text: "Щас утро",
+      options: ["Да", "Нет"]
+    },
+    {
+      text: "Ты будешь со мной встречаться?",
+      options: ["Да", "Да"],
+      trick: true
+    }
+  ];
+
+  const answers = [];
+  let current = 0;
+
+  const qNumber = document.getElementById('qNumber');
+  const qText = document.getElementById('qText');
+  const answersBox = document.getElementById('answers');
+  const trickNote = document.getElementById('trickNote');
+  const progressLabel = document.getElementById('progressLabel');
+  const progressPercent = document.getElementById('progressPercent');
+  const progressFill = document.getElementById('progressFill');
+  const stage = document.getElementById('stage');
+  const result = document.getElementById('result');
+  const verdictText = document.getElementById('verdictText');
+  const tally = document.getElementById('tally');
+  const statusTag = document.getElementById('statusTag');
+  const restartBtn = document.getElementById('restartBtn');
+
+  document.getElementById('today').textContent = new Date().toLocaleDateString('ru-RU');
+
+  function render(){
+    const q = questions[current];
+    qNumber.textContent = 'ПУНКТ ' + (current + 1);
+    qText.textContent = q.text;
+    progressLabel.textContent = 'Вопрос ' + (current + 1) + ' из ' + questions.length;
+    const pct = Math.round(((current) / questions.length) * 100);
+    progressPercent.textContent = pct + '%';
+    progressFill.style.width = pct + '%';
+    trickNote.style.visibility = q.trick ? 'visible' : 'hidden';
+
+    answersBox.innerHTML = '';
+    q.options.forEach((label, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = label;
+      btn.addEventListener('click', () => selectAnswer(label));
+      answersBox.appendChild(btn);
+    });
+  }
+
+  function selectAnswer(label){
+    answers.push(label);
+    current++;
+    if(current < questions.length){
+      render();
+    } else {
+      finish();
+    }
+  }
+
+  function finish(){
+    progressFill.style.width = '100%';
+    progressPercent.textContent = '100%';
+    progressLabel.textContent = 'Вопрос 5 из 5';
+    stage.style.display = 'none';
+    statusTag.textContent = 'одобрено';
+    statusTag.style.color = 'var(--mustard)';
+    statusTag.style.borderColor = 'var(--mustard)';
+
+    const yesCount = answers.filter(a => a === 'Да').length;
+    let verdict;
+    if(yesCount >= 4){
+      verdict = 'федя фембой';
+    } else if(yesCount >= 2){
+      verdict = 'федя позвони мне';
+    } else {
+      verdict = 'федя фембой';
+    }
+    verdictText.textContent = verdict;
+    tally.textContent = 'Ответов «Да»: ' + yesCount + ' из ' + questions.length + '. Ответов «Нет»: ' + (questions.length - yesCount) + '.';
+
+    result.classList.add('show');
+  }
+
+  restartBtn.addEventListener('click', () => {
+    answers.length = 0;
+    current = 0;
+    result.classList.remove('show');
+    stage.style.display = 'flex';
+    statusTag.textContent = 'на рассмотрении';
+    statusTag.style.color = 'var(--stamp-red)';
+    statusTag.style.borderColor = 'var(--stamp-red)';
+    render();
+  });
+
+  render();
+</script>
+
+</body>
+</html>
